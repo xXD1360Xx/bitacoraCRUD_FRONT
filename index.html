@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Bitácora de Equipos</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fas fa-tools"></i>
+                <h2>Bitácora Equipos</h2>
+            </div>
+            <ul class="nav-links">
+                <li class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item" data-section="equipos">
+                    <i class="fas fa-server"></i>
+                    <span>Equipos</span>
+                </li>
+                <li class="nav-item" data-section="mantenimientos">
+                    <i class="fas fa-wrench"></i>
+                    <span>Mantenimientos</span>
+                </li>
+                <li class="nav-item" data-section="reportes">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Reportes</span>
+                </li>
+            </ul>
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span id="username">Administrador</span>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <h1 id="section-title">Dashboard</h1>
+                <div class="header-actions">
+                    <div class="search-box">
+                        <input type="text" id="global-search" placeholder="Buscar...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <button class="btn btn-primary" id="new-equipo-btn">
+                        <i class="fas fa-plus"></i> Nuevo Equipo
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Sections -->
+            <section id="dashboard-section" class="content-section active">
+                <div class="dashboard-cards">
+                    <div class="card">
+                        <div class="card-icon" style="background-color: #4CAF50;">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="total-equipos">0</h3>
+                            <p>Equipos Totales</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon" style="background-color: #2196F3;">
+                            <i class="fas fa-wrench"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="mantenimientos-pendientes">0</h3>
+                            <p>Mantenimientos Pendientes</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon" style="background-color: #FF9800;">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="reportes-totales">0</h3>
+                            <p>Reportes Generados</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon" style="background-color: #F44336;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="equipos-criticos">0</h3>
+                            <p>Equipos Críticos</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-charts">
+                    <div class="chart-container">
+                        <h3>Estadísticas de Equipos</h3>
+                        <canvas id="equipos-chart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Últimos Mantenimientos</h3>
+                        <div id="recent-mantenimientos" class="recent-list">
+                            <!-- Lista de mantenimientos recientes -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Equipos Section -->
+            <section id="equipos-section" class="content-section">
+                <div class="section-header">
+                    <h2>Gestión de Equipos</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-secondary" id="refresh-equipos">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                        <button class="btn btn-primary" id="add-equipo">
+                            <i class="fas fa-plus"></i> Agregar Equipo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <input type="text" id="search-equipo" placeholder="Buscar equipo..." class="filter-input">
+                    <select id="filter-estado" class="filter-select">
+                        <option value="">Todos los estados</option>
+                        <option value="activo">Activo</option>
+                        <option value="inactivo">Inactivo</option>
+                        <option value="mantenimiento">En Mantenimiento</option>
+                    </select>
+                </div>
+
+                <div class="table-container">
+                    <table id="equipos-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Tipo</th>
+                                <th>Ubicación</th>
+                                <th>Estado</th>
+                                <th>Último Mantenimiento</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Datos de equipos se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Mantenimientos Section -->
+            <section id="mantenimientos-section" class="content-section">
+                <div class="section-header">
+                    <h2>Gestión de Mantenimientos</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-secondary" id="refresh-mantenimientos">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                        <button class="btn btn-primary" id="add-mantenimiento">
+                            <i class="fas fa-plus"></i> Nuevo Mantenimiento
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="todos">Todos</button>
+                    <button class="tab-btn" data-tab="pendientes">Pendientes</button>
+                    <button class="tab-btn" data-tab="completados">Completados</button>
+                </div>
+
+                <div class="table-container">
+                    <table id="mantenimientos-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Equipo</th>
+                                <th>Tipo</th>
+                                <th>Técnico</th>
+                                <th>Fecha Programada</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Datos de mantenimientos se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Reportes Section -->
+            <section id="reportes-section" class="content-section">
+                <div class="section-header">
+                    <h2>Gestión de Reportes</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-secondary" id="refresh-reportes">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                        <button class="btn btn-primary" id="add-reporte">
+                            <i class="fas fa-plus"></i> Nuevo Reporte
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <select id="filter-tipo-reporte" class="filter-select">
+                        <option value="">Todos los tipos</option>
+                        <option value="preventivo">Preventivo</option>
+                        <option value="correctivo">Correctivo</option>
+                    </select>
+                    <input type="date" id="filter-fecha-desde" class="filter-input">
+                    <input type="date" id="filter-fecha-hasta" class="filter-input">
+                </div>
+
+                <div class="table-container">
+                    <table id="reportes-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Equipo</th>
+                                <th>Tipo</th>
+                                <th>Descripción</th>
+                                <th>Fecha</th>
+                                <th>Prioridad</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Datos de reportes se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modales -->
+    <div id="modal-equipo" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-equipo-title">Nuevo Equipo</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="equipo-form">
+                    <input type="hidden" id="equipo-id">
+                    <div class="form-group">
+                        <label for="nombre">Nombre del Equipo *</label>
+                        <input type="text" id="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tipo">Tipo *</label>
+                        <select id="tipo" required>
+                            <option value="">Seleccionar tipo</option>
+                            <option value="servidor">Servidor</option>
+                            <option value="computadora">Computadora</option>
+                            <option value="impresora">Impresora</option>
+                            <option value="router">Router</option>
+                            <option value="switch">Switch</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ubicacion">Ubicación *</label>
+                        <input type="text" id="ubicacion" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="estado">Estado *</label>
+                        <select id="estado" required>
+                            <option value="activo">Activo</option>
+                            <option value="inactivo">Inactivo</option>
+                            <option value="mantenimiento">En Mantenimiento</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="descripcion">Descripción</label>
+                        <textarea id="descripcion" rows="3"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary close">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-mantenimiento" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-mantenimiento-title">Nuevo Mantenimiento</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="mantenimiento-form">
+                    <input type="hidden" id="mantenimiento-id">
+                    <div class="form-group">
+                        <label for="equipo-select">Equipo *</label>
+                        <select id="equipo-select" required>
+                            <option value="">Seleccionar equipo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tipo-mantenimiento">Tipo *</label>
+                        <select id="tipo-mantenimiento" required>
+                            <option value="">Seleccionar tipo</option>
+                            <option value="preventivo">Preventivo</option>
+                            <option value="correctivo">Correctivo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tecnico">Técnico *</label>
+                        <input type="text" id="tecnico" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fecha-programada">Fecha Programada *</label>
+                        <input type="date" id="fecha-programada" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="descripcion-mantenimiento">Descripción *</label>
+                        <textarea id="descripcion-mantenimiento" rows="3" required></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary close">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-reporte" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-reporte-title">Nuevo Reporte</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="reporte-form">
+                    <input type="hidden" id="reporte-id">
+                    <div class="form-group">
+                        <label for="equipo-reporte">Equipo *</label>
+                        <select id="equipo-reporte" required>
+                            <option value="">Seleccionar equipo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tipo-reporte">Tipo *</label>
+                        <select id="tipo-reporte" required>
+                            <option value="preventivo">Preventivo</option>
+                            <option value="correctivo">Correctivo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="prioridad">Prioridad *</label>
+                        <select id="prioridad" required>
+                            <option value="baja">Baja</option>
+                            <option value="media">Media</option>
+                            <option value="alta">Alta</option>
+                            <option value="critica">Crítica</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="descripcion-reporte">Descripción *</label>
+                        <textarea id="descripcion-reporte" rows="4" required></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary close">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
